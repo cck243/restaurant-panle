@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunger Food - Restaurant Partner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            margin-top: 10px;
+        }
+
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .toggle-form a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .error-msg {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-msg {
+            background: #efe;
+            color: #3c3;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .dashboard {
+            display: none;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tabs {
+            background: white;
+            padding: 0 20px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            color: #666;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .order-card {
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .order-id {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .order-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .order-items {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .order-total {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-accept {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-preparing {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-ready {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .menu-item-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #e0e0e0;
+        }
+
+        .menu-item-body {
+            padding: 15px;
+        }
+
+        .menu-item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .menu-item-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-item-price {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .menu-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-add {
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .auth-box {
+                padding: 30px 20px;
+            }
+
+            .header h2 {
+                font-size: 20px;
+            }
+
+            .tabs {
+                padding: 0 10px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Section -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <div class="logo">
+                <h1>🍽️ Hunger Food</h1>
+                <p>Restaurant Partner Portal</p>
+            </div>
+
+            <div class="error-msg" id="authError"></div>
+            <div class="success-msg" id="authSuccess"></div>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <button class="btn btn-primary" onclick="handleLogin()">Login</button>
+                <div class="toggle-form">
+                    Don't have an account? <a href="#" onclick="toggleForms()">Sign Up</a>
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" style="display:none;">
+                <div class="form-group">
+                    <label>Restaurant Name</label>
+                    <input type="text" id="signupName" placeholder="Enter restaurant name">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" placeholder="Enter email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Minimum 6 characters">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="signupAddress" placeholder="Enter full address"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Cuisine Type</label>
+                    <input type="text" id="signupCuisine" placeholder="e.g., Indian, Chinese, Italian">
+                </div>
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="tel" id="signupContact" placeholder="Enter contact number">
+                </div>
+                <div class="form-group">
+                    <label>Operating Hours</label>
+                    <input type="text" id="signupHours" placeholder="e.g., 9:00 AM - 10:00 PM">
+                </div>
+                <button class="btn btn-primary" onclick="handleSignup()">Sign Up</button>
+                <div class="toggle-form">
+                    Already have an account? <a href="#" onclick="toggleForms()">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div class="dashboard" id="dashboard">
+        <div class="header">
+            <h2>🍽️ Hunger Food</h2>
+            <div class="header-right">
+                <span class="status-badge" id="approvalStatus">Pending Approval</span>
+                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('orders')">Orders</div>
+            <div class="tab" onclick="switchTab('menu')">Menu</div>
+            <div class="tab" onclick="switchTab('reports')">Reports</div>
+            <div class="tab" onclick="switchTab('profile')">Profile</div>
+        </div>
+
+        <div class="content">
+            <!-- Orders Tab -->
+            <div class="tab-content active" id="ordersTab">
+                <div id="ordersContent"></div>
+            </div>
+
+            <!-- Menu Tab -->
+            <div class="tab-content" id="menuTab">
+                <button class="btn-add" onclick="openAddItemModal()">+ Add Menu Item</button>
+                <div class="menu-grid" id="menuGrid"></div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div class="tab-content" id="reportsTab">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalOrders">0</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalRevenue">₹0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="menuItems">0</div>
+                        <div class="stat-label">Menu Items</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Order History</h3>
+                    <div id="orderHistory"></div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div class="tab-content" id="profileTab">
+                <div class="card">
+                    <h3>Restaurant Profile</h3>
+                    <div class="form-group">
+                        <label>Restaurant Name</label>
+                        <input type="text" id="profileName">
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="profileAddress"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Cuisine Type</label>
+                        <input type="text" id="profileCuisine">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="profileContact">
+                    </div>
+                    <div class="form-group">
+                        <label>Operating Hours</label>
+                        <input type="text" id="profileHours">
+                    </div>
+                    <button class="btn btn-primary" onclick="updateProfile()">Update Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Menu Item Modal -->
+    <div class="modal" id="menuModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Menu Item</h3>
+                <button class="modal-close" onclick="closeMenuModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Item Name</label>
+                <input type="text" id="itemName" placeholder="Enter item name">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="itemDesc" placeholder="Enter description"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Price (₹)</label>
+                <input type="number" id="itemPrice" placeholder="Enter price">
+            </div>
+            <div class="form-group">
+                <label>Image URL</label>
+                <input type="text" id="itemImage" placeholder="Enter image URL">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="itemAvailable" checked>
+                <label for="itemAvailable">Available</label>
+            </div>
+            <button class="btn btn-primary" onclick="saveMenuItem()" style="margin-top: 20px;">Save Item</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getDatabase, ref, set, get, update, push, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA8N57hbaclQEmLbzFQ4uinHAo4LXSrj-M",
+            authDomain: "food-huger.firebaseapp.com",
+            databaseURL: "https://food-huger-default-rtdb.firebaseio.com",
+            projectId: "food-huger",
+            storageBucket: "food-huger.firebasestorage.app",
+            messagingSenderId: "527900985953",
+            appId: "1:527900985953:web:b1b11e76e88790e2fcf820",
+            measurementId: "G-MBQE71PJ3B"
+};
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        window.auth = auth;
+        window.db = db;
+        window.dbRef = ref;
+        window.dbSet = set;
+        window.dbGet = get;
+        window.dbUpdate = update;
+        window.dbPush = push;
+        window.dbOnValue = onValue;
+        window.dbRemove = remove;
+
+        let currentUser = null;
+        let currentEditItemId = null;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                const restaurantRef = ref(db, `restaurants/${user.uid}`);
+                const snapshot = await get(restaurantRef);
+                
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    document.getElementById('authContainer').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    
+                    const approvalBadge = document.getElementById('approvalStatus');
+                    if (data.approved) {
+                        approvalBadge.textContent = '✓ Approved';
+                        approvalBadge.className = 'status-badge status-approved';
+                    } else {
+                        approvalBadge.textContent = '⏳ Pending Approval';
+                        approvalBadge.className = 'status-badge status-pending';
+                    }
+                    
+                    loadRestaurantData();
+                    loadMenu();
+                    loadOrders();
+                    loadReports();
+                } else {
+                    showError('Restaurant profile not found. Please contact support.');
+                    await signOut(auth);
+                }
+            } else {
+                currentUser = null;
+                document.getElementById('authContainer').style.display = 'flex';
+                document.getElementById('dashboard').style.display = 'none';
+            }
+        });
+
+        window.toggleForms = () => {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+            }
+            hideMessages();
+        };
+
+        window.handleLogin = async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                showError(error.message);
+            }
+        };
+
+        window.handleSignup = async () => {
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const address = document.getElementById('signupAddress').value.trim();
+            const cuisine = document.getElementById('signupCuisine').value.trim();
+            const contact = document.getElementById('signupContact').value.trim();
+            const hours = document.getElementById('signupHours').value.trim();
+
+            if (!name || !email || !password || !address || !cuisine || !contact || !hours) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                await set(ref(db, `restaurants/${user.uid}`), {
+                    name,
+                    email,
+                    address,
+                    cuisine,
+                    contact,
+                    hours,
+                    approved: false,
+                    createdAt: Date.now()
+                });
+
+                showSuccess('Registration successful! Waiting for admin approval.');
+                setTimeout(() => {
+                    toggleForms();
+                }, 2000);
+            } catch (error) {
+                showError(error.message);
+            }
+        };
+
+        window.handleLogout = async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                showError(error.message);
+            }
+        };
+
+        window.switchTab = (tabName) => {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+        };
+
+        async function loadRestaurantData() {
+            const snapshot = await get(ref(db, `restaurants/${currentUser.uid}`));
+            if (snapshot.exists()) {
+                const data = snapshot.val();
+                document.getElementById('profileName').value = data.name || '';
+                document.getElementById('profileAddress').value = data.address || '';
+                document.getElementById('profileCuisine').value = data.cuisine || '';
+                document.getElementById('profileContact').value = data.contact || '';
+                document.getElementById('profileHours').value = data.hours || '';
+            }
+        }
+
+        window.updateProfile = async () => {
+            const name = document.getElementById('profileName').value.trim();
+            const address = document.getElementById('profileAddress').value.trim();
+            const cuisine = document.getElementById('profileCuisine').value.trim();
+            const contact = document.getElementById('profileContact').value.trim();
+            const hours = document.getElementById('profileHours').value.trim();
+
+            if (!name || !address || !cuisine || !contact || !hours) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            try {
+                await update(ref(db, `restaurants/${currentUser.uid}`), {
+                    name,
+                    address,
+                    cuisine,
+                    contact,
+                    hours,
+                    updatedAt: Date.now()
+                });
+                alert('Profile updated successfully!');
+            } catch (error) {
+                alert('Error updating profile: ' + error.message);
+            }
+        };
+
+        async function loadMenu() {
+            const menuRef = ref(db, `menus/${currentUser.uid}`);
+            onValue(menuRef, (snapshot) => {
+                const menuGrid = document.getElementById('menuGrid');
+                menuGrid.innerHTML = '';
+
+                if (snapshot.exists()) {
+                    const items = snapshot.val();
+                    let count = 0;
+                    Object.keys(items).forEach(itemId => {
+                        const item = items[itemId];
+                        count++;
+                        menuGrid.innerHTML += `
+                            <div class="menu-item">
+                                <img src="${item.imageUrl || 'https://via.placeholder.com/250x150?text=No+Image'}" 
+                                     class="menu-item-img" 
+                                     onerror="this.src='https://via.placeholder.com/250x150?text=No+Image'">
+                                <div class="menu-item-body">
+                                    <div class="menu-item-name">${item.name}</div>
+                                    <div class="menu-item-desc">${item.description}</div>
+                                    <div class="menu-item-footer">
+                                        <div class="menu-item-price">₹${item.price}</div>
+                                        <div class="menu-item-actions">
+                                            <button class="btn-icon btn-edit" onclick="editMenuItem('${itemId}')">✏️</button>
+                                            <button class="btn-icon btn-delete" onclick="deleteMenuItem('${itemId}')">🗑️</button>
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 8px; font-size: 12px; color: ${item.available ? '#28a745' : '#dc3545'}">
+                                        ${item.available ? '● Available' : '● Unavailable'}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('menuItems').textContent = count;
+                } else {
+                    menuGrid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><p>No menu items yet. Add your first item!</p></div>';
+                    document.getElementById('menuItems').textContent = '0';
+                }
+            });
+        }
+
+        window.openAddItemModal = () => {
+            currentEditItemId = null;
+            document.getElementById('modalTitle').textContent = 'Add Menu Item';
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemDesc').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemImage').value = '';
+            document.getElementById('itemAvailable').checked = true;
+            document.getElementById('menuModal').classList.add('active');
+        };
+
+        window.closeMenuModal = () => {
+            document.getElementById('menuModal').classList.
